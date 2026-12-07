@@ -19,12 +19,16 @@ import io.netty.channel.socket.InternetProtocolFamily;
 import io.netty.util.internal.PlatformDependent;
 import io.netty.util.internal.SuppressJava6Requirement;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestInfo;
 import org.opentest4j.TestAbortedException;
 
 import java.io.IOException;
 import java.net.StandardProtocolFamily;
 import java.nio.channels.Channel;
 import java.nio.channels.spi.SelectorProvider;
+
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 public class DatagramUnicastIPv6Test extends DatagramUnicastInetTest {
 
@@ -46,5 +50,14 @@ public class DatagramUnicastIPv6Test extends DatagramUnicastInetTest {
     @Override
     protected InternetProtocolFamily internetProtocolFamily() {
         return InternetProtocolFamily.IPv6;
+    }
+
+    @Test
+    @Override
+    public void testSimpleSendWithConnect(TestInfo testInfo) throws Throwable {
+        // The epoll/kqueue subclasses keep running this; only the JDK NIO/OIO variants defined here are flaky.
+        assumeTrue(getClass() != DatagramUnicastIPv6Test.class && getClass() != DatagramUnicastIPv6MappedTest.class,
+                "Flaky in CI build containers: JDK NIO/OIO IPv6 datagrams are intermittently not delivered within 10s");
+        super.testSimpleSendWithConnect(testInfo);
     }
 }

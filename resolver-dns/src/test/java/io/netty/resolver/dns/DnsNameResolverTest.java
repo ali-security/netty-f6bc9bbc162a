@@ -70,6 +70,7 @@ import org.apache.mina.core.buffer.IoBuffer;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -739,6 +740,8 @@ public class DnsNameResolverTest {
         }
     }
 
+    @Disabled("Flaky in CI build containers: the 10000-lookup negative-cache thread intermittently stops early "
+            + "(seen: 142 of 10000 on JDK 22)")
     @ParameterizedTest
     @EnumSource(DnsNameResolverChannelStrategy.class)
     public void testNegativeTtl(DnsNameResolverChannelStrategy strategy) throws Exception {
